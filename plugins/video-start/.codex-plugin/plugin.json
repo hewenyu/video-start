@@ -1,0 +1,13 @@
+{
+  "name": "video-start",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "从镜头设计到有声成片，支持 Blender/Cycles、C++ 和外部帧序列。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Video Start",
+    "shortDescription": "设计镜头、渲染、配音与验收视频",
+    "category": "Productivity",
+    "defaultPrompt": ["用 Video Start 制作一段带有雨滴微距和扫光的产品广告，交付可编辑工程和有声 MP4。"]
+  }
+}

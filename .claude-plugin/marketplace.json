@@ -1,0 +1,12 @@
+{
+  "name": "video-start-market",
+  "metadata": { "description": "面向程序化渲染、三维动画与视频制作的技能市场" },
+  "owner": { "name": "hewenyu" },
+  "plugins": [
+    {
+      "name": "video-start",
+      "source": "./plugins/video-start",
+      "description": "从镜头设计到有声成片，支持 Blender/Cycles、C++ 和外部帧序列。"
+    }
+  ]
+}

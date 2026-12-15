@@ -1,0 +1,11 @@
+{
+  "name": "@hewenyu/video-start",
+  "version": "0.1.0",
+  "description": "Video production skill for Claude Code and Codex with Cycles, C++ and FFmpeg",
+  "license": "MIT",
+  "repository": "github:hewenyu/video-start",
+  "bin": { "video-start": "bin/video-start.mjs" },
+  "engines": { "node": ">=20" },
+  "files": ["bin", "plugins", ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"],
+  "scripts": { "test": "node --test" }
+}

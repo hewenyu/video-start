@@ -1,0 +1,7 @@
+{
+  "name": "video-start",
+  "version": "0.1.0",
+  "author": { "name": "hewenyu" },
+  "license": "MIT",
+  "description": "从镜头设计到有声成片，支持 Blender/Cycles、C++ 和外部帧序列。"
+}
