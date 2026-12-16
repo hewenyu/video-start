@@ -1,6 +1,8 @@
 # video-start
 
-视频生成专用。Claude Code 和 Codex 共用一份制作 Skill，覆盖分镜、模型、材质、雨水特效、摄影、声音、编码和验收。可以用 C++ 直接跑第一条样片，或接入 Blender/Cycles 和其他渲染器。插件市场名为 `video-start-market`。
+给 AI 一句创意、参考片或已有素材，让它负责内容、镜头、资产选择、场景建模、渲染、声音和审看返工。Claude Code 和 Codex 共用一份 [Video Start Skill](plugins/video-start/skills/video-start/SKILL.md)。其他能读取 Markdown 的助手可加载整个 `plugins/video-start/skills/video-start/` 目录，从 `SKILL.md` 开始按需读取相对路径。实际制作使用宿主可调用的素材、绘制、剪辑、渲染和视听检查工具。
+
+例如，输入“做一条走进旧书店的短片，结尾停在一张泛黄的票根上”。AI 需要推导拍摄路径、玻璃反射、书架侧面和票面精度，再检查手持运动、门内外声场和最后一帧可读性。换成会议短剪时，重点转为原声选段、上下文、竖屏构图和字幕复核。
 
 ## 用 npm 安装
 
@@ -48,6 +50,7 @@ codex plugin add video-start@video-start-market
 ```sh
 video-start init rain --engine cpp
 video-start preview rain
+video-start preview rain --at 5,28-32,80
 video-start render rain
 video-start verify rain
 ```

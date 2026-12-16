@@ -46,6 +46,11 @@ test('external frames encode with sound, missing input leaves the last video int
     writeFileSync(join(dir, `cut/frames/00000${i}.ppm`), image);
   }
   invoke(dir, 'render', 'cut');
+  invoke(dir, 'preview', 'cut', '--at', '2,1-2');
+  const names = readdirSync(join(dir, 'cut')).filter(name => name.startsWith('preview-'));
+  assert.deepEqual(names.sort(), ['preview-1.png', 'preview-2.png']);
+  assert.throws(() => invoke(dir, 'preview', 'cut', '--at', '0,3'), /0\.\.2/);
+  assert.throws(() => invoke(dir, 'preview', 'cut', '--at', '2-1'), /0\.\.2/);
   const mp4 = join(dir, 'cut/final.mp4');
   const original = readFileSync(mp4);
   rmSync(join(dir, 'cut/frames/000001.ppm'));

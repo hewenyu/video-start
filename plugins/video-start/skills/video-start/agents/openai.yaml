@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Start"
-  short_description: "从脚本、模型材质与镜头设计，到渲染、声音合成和视频成片验收"
-  default_prompt: "用 $video-start 制作一段 8 秒的微距产品广告，交付可编辑工程与有声 MP4。"
+  short_description: "从创意自主规划镜头、素材、场景建模与渲染，审看修正后交付成片"
+  default_prompt: "用 $video-start 做一段带观众走进清晨旧书店的短片，自行设计镜头、素材和声音，交付成片。"

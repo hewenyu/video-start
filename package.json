@@ -1,6 +1,6 @@
 {
   "name": "@hewenyu/video-start",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Video production skill for Claude Code and Codex with Cycles, C++ and FFmpeg",
   "license": "MIT",
   "repository": "github:hewenyu/video-start",

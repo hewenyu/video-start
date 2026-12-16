@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 export const usage = `video-start init DIR [--engine cpp|cycles|frames]
-video-start preview DIR
+video-start preview DIR [--at 0,12-18,40]
 video-start render DIR
 video-start verify DIR`;
 
@@ -119,19 +119,41 @@ function verify(file, c) {
   console.log(`Verified ${video.width}x${video.height}, ${c.frames} frames, ${duration}s, ${audio ? 'AAC stereo' : 'mute'}`);
 }
 
-function produce(dir, c, preview) {
+function previewRanges(selection, count) {
+  const requested = selection ?? `0,${Math.floor(count / 2)},${count - 1}`;
+  const intervals = requested.split(',').map(part => {
+    const match = /^(\d+)(?:-(\d+))?$/.exec(part.trim());
+    if (!match) throw Error(`Invalid --at selection: ${part}`);
+    const first = Number(match[1]);
+    const last = Number(match[2] ?? match[1]);
+    if (first > last || last >= count) throw Error(`Expected frames in 0..${count - 1}: ${part}`);
+    return [first, last];
+  });
+  const ranges = [];
+  for (const [first, last] of intervals.sort((a, b) => a[0] - b[0])) {
+    const previous = ranges.at(-1);
+    if (previous && first <= previous[1] + 1) previous[1] = Math.max(last, previous[1]);
+    else ranges.push([first, last]);
+  }
+  return ranges;
+}
+
+function produce(dir, c, preview, selection) {
+  const ranges = preview ? previewRanges(selection, c.frames) : [[0, c.frames - 1]];
   const temp = mkdtempSync(join(dir, '.render-'));
-  const indices = [...new Set([0, Math.floor(c.frames / 2), c.frames - 1])];
-  const ranges = preview ? indices.map(i => [i, i]) : [[0, c.frames - 1]];
   try {
     const frames = generate(dir, temp, c, ranges);
     if (preview) {
-      for (const i of indices) {
-        const filename = `preview-${i}.png`;
-        ffmpeg('-i', framePath(frames, c, i), '-frames:v', 1, join(temp, filename));
-        renameSync(join(temp, filename), join(dir, filename));
+      const previews = [];
+      for (const [first, last] of ranges) {
+        for (let i = first; i <= last; i++) {
+          const filename = `preview-${i}.png`;
+          ffmpeg('-i', framePath(frames, c, i), '-frames:v', 1, join(temp, filename));
+          previews.push(filename);
+        }
       }
-      console.log(`Preview frames ${indices.join(', ')} in ${dir}`);
+      for (const filename of previews) renameSync(join(temp, filename), join(dir, filename));
+      console.log(`Preview frames ${ranges.map(range => range.join('-')).join(', ')} in ${dir}`);
     } else {
       for (let i = 0; i < c.frames; i++) framePath(frames, c, i);
       const file = join(temp, 'final.mp4');
@@ -147,14 +169,16 @@ function produce(dir, c, preview) {
 
 export function video(argv) {
   const [action, ...args] = argv;
-  const { values, positionals } = parseArgs({ args, allowPositionals: true,
-    options: action === 'init' ? { engine: { type: 'string', default: 'cpp' } } : {} });
+  const options = {};
+  if (action === 'init') options.engine = { type: 'string', default: 'cpp' };
+  if (action === 'preview') options.at = { type: 'string' };
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options });
   if (positionals.length !== 1 || !['init', 'preview', 'render', 'verify'].includes(action)) throw Error(usage);
   const dir = resolve(positionals[0]);
   if (action === 'init') return init(dir, values.engine);
   const c = load(dir);
   if (action === 'verify') return verify(join(dir, 'final.mp4'), c);
-  produce(dir, c, action === 'preview');
+  produce(dir, c, action === 'preview', values.at);
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
